@@ -1,211 +1,178 @@
-# GastroHub
-
-Backend Spring Boot para o Tech Challenge Fase 1 da FIAP em Arquitetura e Desenvolvimento Java.
-O projeto implementa uma API REST para gerenciamento de usuarios, enderecos e autenticacao em uma plataforma compartilhada de restaurantes.
-
-<p align="left">
-  <img src="https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk" alt="Java 21"/>
-  <img src="https://img.shields.io/badge/Spring_Boot-3.2.12-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 3.2.12"/>
-  <img src="https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=for-the-badge&logo=spring&logoColor=white" alt="Spring Data JPA"/>
-  <img src="https://img.shields.io/badge/Spring_Security-6-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white" alt="Spring Security 6"/>
-  <img src="https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL 8"/>
-  <img src="https://img.shields.io/badge/Flyway-MySQL-CC0200?style=for-the-badge&logo=flyway&logoColor=white" alt="Flyway"/>
-  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose"/>
-  <img src="https://img.shields.io/badge/JUnit-5-25A162?style=for-the-badge&logo=junit5&logoColor=white" alt="JUnit 5"/>
-  <img src="https://img.shields.io/badge/Mockito-Testes-78A641?style=for-the-badge" alt="Mockito"/>
-  <img src="https://img.shields.io/badge/MapStruct-1.5.5.Final-FF6F00?style=for-the-badge" alt="MapStruct"/>
-  <img src="https://img.shields.io/badge/Lombok-1.18.38-BC4521?style=for-the-badge" alt="Lombok"/>
-  <img src="https://img.shields.io/badge/SpringDoc_OpenAPI-2.3.0-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" alt="SpringDoc OpenAPI 2.3.0"/>
-  <img src="https://img.shields.io/badge/JWT-jjwt_0.12.x-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT jjwt 0.12.x"/>
+<h1 align="center">🍽️ GastroHub</h1>
+<p align="center">Usuários, endereços e autenticação para uma plataforma de restaurantes.</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-2563EB?style=flat-square" alt="Java: 21">
+  <img src="https://img.shields.io/badge/Spring%20Boot-3.2.12-0F766E?style=flat-square" alt="Spring Boot: 3.2.12">
+  <img src="https://img.shields.io/badge/MySQL-8.0-2563EB?style=flat-square" alt="MySQL: 8.0">
+  <img src="https://img.shields.io/badge/Entrega-FIAP%20%C2%B7%20Fase%201-475569?style=flat-square" alt="Entrega: FIAP · Fase 1">
 </p>
+
+<p align="center"><a href="#visão-geral">Visão geral</a> · <a href="#arquitetura">Arquitetura</a> · <a href="#como-executar">Execução</a> · <a href="#endpoints">API</a> · <a href="#testes">Testes</a></p>
+
+---
+
+## Visão geral
+
+Backend desenvolvido em equipe para o **Tech Challenge Fase 1 da FIAP**, na pós-graduação em Arquitetura e Desenvolvimento Java.
+
+A entrega concentra o gerenciamento de usuários e endereços, autenticação JWT, validações e documentação da API. Pedidos, cardápio e operação de restaurantes fazem parte da visão de evolução do produto.
 
 ## Funcionalidades
 
-- Cadastro de usuarios com perfil de cliente ou dono de restaurante.
-- Autenticacao stateless com JWT e senhas criptografadas com BCrypt.
-- Consulta paginada, busca por nome, atualizacao e remocao de usuarios.
-- Cadastro, listagem, consulta, atualizacao e remocao de enderecos vinculados ao usuario autenticado.
-- Validacoes de e-mail e login unicos por Strategy Pattern.
-- Respostas de erro padronizadas com `ProblemDetail` no formato RFC 7807.
-- Migrations de banco com Flyway para criacao e evolucao do schema MySQL.
-- Documentacao interativa com Swagger/OpenAPI e exemplos de sucesso e erro.
-- Envio de notificacao por e-mail apos cadastro de usuario.
-- Collection Postman versionada em `docs/postman/GastroHub.postman_collection.json`.
+- Cadastro de usuários com perfis de cliente e dono de restaurante.
+- Autenticação stateless com JWT e hash de senhas com BCrypt.
+- Consulta paginada, busca por nome, atualização e remoção de usuários.
+- CRUD de endereços vinculados a usuários.
+- Validação de unicidade de e-mail e login.
+- Respostas de erro com `ProblemDetail`.
+- Migrations Flyway, Swagger/OpenAPI e collection Postman.
+- Notificação por e-mail após criação de usuário, por evento da aplicação.
 
 ## Arquitetura
 
-O codigo esta organizado por dominio em `user`, `address`, `notification` e `health`, com configuracoes transversais em `config` e infraestrutura em `infra`.
-Os casos de uso de usuario e endereco seguem uma abordagem CQRS-lite, separando interfaces de comando (`CommandService`) e consulta (`QueryService`) para deixar leitura e escrita mais explicitas.
+O código é organizado por domínio, com responsabilidades compartilhadas em `config` e `infra`.
 
-As validacoes de unicidade ficam isoladas em strategies, o mapeamento entre entidades e DTOs usa MapStruct, e as excecoes de negocio sao centralizadas no `GlobalExceptionHandler`, que monta respostas `ProblemDetail` por meio do `ProblemDetailFactory`.
-A seguranca usa Spring Security com JWT stateless, filtro customizado de autenticacao e roles `ROLE_CLIENTE` e `ROLE_DONO_RESTAURANTE`.
-O modulo `notification` escuta eventos de usuario criado e envia e-mail de boas-vindas usando Spring Mail.
+| Módulo | Responsabilidade |
+| --- | --- |
+| `user` | Cadastro, consultas, autenticação, eventos e validações de usuários. |
+| `address` | Endereços, DTOs e operações de persistência. |
+| `notification` | Listener de evento e serviços de envio de e-mail. |
+| `health` | Endpoint `/ping`. |
+| `infra` | Segurança, filtros JWT e tratamento de exceções. |
+| `config` | Configuração transversal da aplicação. |
 
-## Endpoints
+Os serviços separam comandos e consultas por interfaces (**CQRS-lite**, sem bancos separados). MapStruct faz o mapeamento de DTOs, e as regras de unicidade usam **Strategy**. A notificação usa eventos internos do Spring; não há broker de mensageria neste fluxo.
 
-| Metodo | Path | Descricao | Auth |
-| --- | --- | --- | --- |
-| GET | `/ping` | Health check da API | Publico |
-| POST | `/api/v1/users` | Cria um usuario | Publico |
-| GET | `/api/v1/users` | Lista usuarios com paginacao | Publico |
-| GET | `/api/v1/users/{id}` | Busca usuario por ID | Publico |
-| GET | `/api/v1/users/search?nome={nome}` | Busca usuarios por nome | Publico |
-| PUT | `/api/v1/users/{id}` | Atualiza dados do usuario | Bearer JWT (`ROLE_CLIENTE` ou `ROLE_DONO_RESTAURANTE`) |
-| DELETE | `/api/v1/users/{id}` | Remove usuario | Bearer JWT (`ROLE_DONO_RESTAURANTE`) |
-| POST | `/api/v1/auth/login` | Autentica usuario e retorna token JWT | Publico |
-| PATCH | `/api/v1/auth/password/{userID}` | Troca de senha | Publico |
-| POST | `/api/v1/address` | Cria endereco para o usuario autenticado | Bearer JWT |
-| GET | `/api/v1/address` | Lista enderecos | Bearer JWT |
-| GET | `/api/v1/address/{id}` | Busca endereco por ID | Bearer JWT |
-| PUT | `/api/v1/address/{id}` | Atualiza endereco | Bearer JWT |
-| DELETE | `/api/v1/address/{id}` | Remove endereco | Bearer JWT |
+## Tecnologias
 
-## Como Rodar Com Docker Compose
+| Tecnologia | Versão / uso |
+| --- | --- |
+| Java / Spring Boot | 21 / 3.2.12 |
+| MySQL / Flyway | Banco 8.0 e evolução de schema |
+| Spring Data JPA / Hibernate | Persistência relacional |
+| Spring Security / JWT | Autenticação e perfis de acesso |
+| SpringDoc | 2.3.0 |
+| MapStruct / Lombok | Mapeamento e apoio ao desenvolvimento |
+| JUnit / Mockito / MockMvc | Testes unitários e de integração |
+| Docker Compose / Maven Wrapper | Execução e build |
 
-1. Clone o repositorio:
+## Como executar
+
+### Com Docker Compose
+
+Pré-requisitos: Git e Docker com Compose.
 
 ```bash
-git clone https://github.com/Joaomacosdev/gastrohub.git
+git clone https://github.com/vineog23-boop/gastrohub.git
 cd gastrohub
 ```
 
-2. Crie um arquivo `.env` na raiz do projeto:
+Crie um `.env` local na raiz, usando `.env.example` como referência:
 
-```env
-DB_ROOT_PASSWORD=root
+```dotenv
+DB_ROOT_PASSWORD=defina_uma_senha_local
 DB_NAME=gastro_hub_db
 DB_USER=gastro
-DB_PASSWORD=G@str00
+DB_PASSWORD=defina_outra_senha_local
 DB_PORT=3306
-MAIL_USER=seu-email@gmail.com
-MAIL_PASSWORD=sua-senha-de-app
-JWT_SECRET=sua-chave-secreta-com-tamanho-seguro
+MAIL_USER=seu_email
+MAIL_PASSWORD=sua_senha_de_app
+JWT_SECRET=sua_chave_secreta_para_desenvolvimento
 JWT_EXPIRATION=86400000
 ```
 
-3. Suba a aplicacao e o MySQL:
+Substitua os valores demonstrativos pelas configurações locais. Configure uma chave JWT compatível com o provedor da aplicação e credenciais SMTP para testar notificações.
 
 ```bash
 docker compose up --build
 ```
 
-4. Acesse:
+| Serviço | Endereço |
+| --- | --- |
+| API | http://localhost:8080 |
+| Swagger UI | http://localhost:8080/swagger-ui.html |
+| OpenAPI JSON | http://localhost:8080/v3/api-docs |
+| MySQL visto pela máquina | `localhost:3309` |
+| MySQL visto pelo container da aplicação | `mysql:3306` |
 
-- API: `http://localhost:8080`
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
-- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+A porta `DB_PORT=3306` é a interna do MySQL; o Compose publica a porta **3309** na máquina. O volume `mysql_data` preserva os dados do banco.
 
-## Como Rodar Localmente Sem Docker
+### Aplicação fora do Docker
 
-Para rodar a aplicacao localmente, suba apenas o MySQL pelo Compose:
+Com **JDK 21**, inicie apenas o banco:
 
 ```bash
 docker compose up mysql -d
 ```
 
-Depois execute a aplicacao com o Maven Wrapper:
+Configure no ambiente da aplicação `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` de acordo com o banco criado. Use a URL `jdbc:mysql://localhost:3309/gastro_hub_db` e informe também `MAIL_USER`, `MAIL_PASSWORD`, `JWT_SECRET` e `JWT_EXPIRATION`.
+
+O arquivo `.env` é consumido pelo Compose; ele não é carregado automaticamente pelo Maven.
 
 ```bash
-./mvnw spring-boot:run
+bash ./mvnw spring-boot:run
 ```
 
-No Windows, se preferir:
+No Windows: `.\mvnw.cmd spring-boot:run`.
 
-```bash
-.\mvnw.cmd spring-boot:run
-```
+O repositório contém `application.properties` e `application.yml`, com diferenças na configuração de JPA. Consolidar esses arquivos e padronizar Flyway como responsável pelo schema é uma melhoria pendente.
 
-A configuracao local usa MySQL em `localhost:3309`, banco `gastro_hub_db`, usuario `gastro` e senha `G@str00`, conforme `application.properties`.
+## Endpoints
+
+| Método | Path | Descrição | Auth |
+| --- | --- | --- | --- |
+| GET | `/ping` | Health check da API | Público |
+| POST | `/api/v1/users` | Cria um usuário | Público |
+| GET | `/api/v1/users` | Lista usuários com paginação | Público |
+| GET | `/api/v1/users/{id}` | Busca usuário por ID | Público |
+| GET | `/api/v1/users/search?nome={nome}` | Busca usuários por nome | Público |
+| PUT | `/api/v1/users/{id}` | Atualiza dados do usuário | Bearer JWT (`ROLE_CLIENTE` ou `ROLE_DONO_RESTAURANTE`) |
+| DELETE | `/api/v1/users/{id}` | Remove usuário | Bearer JWT (`ROLE_DONO_RESTAURANTE`) |
+| POST | `/api/v1/auth/login` | Autentica usuário e retorna token JWT | Público |
+| PATCH | `/api/v1/auth/password/{userID}` | Troca de senha | Público |
+| POST | `/api/v1/address` | Cria endereço para o usuário autenticado | Bearer JWT |
+| GET | `/api/v1/address` | Lista endereços | Bearer JWT |
+| GET | `/api/v1/address/{id}` | Busca endereço por ID | Bearer JWT |
+| PUT | `/api/v1/address/{id}` | Atualiza endereço | Bearer JWT |
+| DELETE | `/api/v1/address/{id}` | Remove endereço | Bearer JWT |
+
+A tabela descreve as regras configuradas atualmente. Em especial, a troca de senha está sob o caminho público `/api/v1/auth/**`; revisar seu contrato de autorização é uma pendência antes de uso fora do contexto acadêmico.
+
+## Documentação da API
+
+Use o Swagger para consultar corpos de requisição, respostas e exemplos de erro. A collection está em [GastroHub.postman_collection.json](GastroHub.postman_collection.json).
+
+Os erros de negócio incluem tipo, título, status, detalhe, instância, código e timestamp. A documentação interativa é a referência dos contratos para cada operação.
 
 ## Testes
 
-Execute toda a suite:
+```bash
+bash ./mvnw test
+```
+
+No Windows: `.\mvnw.cmd test`. Para uma classe específica:
 
 ```bash
-./mvnw test
+bash ./mvnw test -Dtest=UserServiceImplTest
 ```
 
-Execute um teste especifico:
+O código versionado possui **23 cenários unitários** em services/validators e **6 testes com contexto Spring**, incluindo 5 cenários em `ApiIntegrationTest`. Os testes de integração usam H2. Essa contagem descreve a suíte; o resultado de execução deve ser consultado no build, não inferido a partir do README.
 
-```bash
-./mvnw test -Dtest=UserServiceImplTest
-```
+## Próximos passos
 
-O projeto possui testes unitarios com JUnit 5 e Mockito para services e validators de usuario, somando 23 cenarios unitarios nesta entrega.
-Tambem ha testes de integracao com `@SpringBootTest`, MockMvc e H2 cobrindo fluxos E2E da API.
+- Consolidar configurações locais e de container.
+- Ampliar os testes de autorização, endereços e notificações.
+- Revisar a proteção da troca de senha.
+- Evoluir o domínio de restaurantes conforme os requisitos das próximas fases.
 
-Resultado validado nesta branch:
+## Equipe e contexto
 
-```text
-Tests run: 29, Failures: 0, Errors: 0, Skipped: 0
-BUILD SUCCESS
-```
+João Marcos · Felipe Scholl · Rafael Soares · Gabriel Ribeiro · Vinícius Oliveira.
 
-Observacao: a entrega alvo e Java 21. Em ambiente local com JDK 25, pode ser necessario rodar os testes com `-DargLine="-Dnet.bytebuddy.experimental=true"` por compatibilidade do Mockito/Byte Buddy.
+Este repositório integra o portfólio de Vinícius e preserva a autoria coletiva. O projeto de origem está em [Joaomacosdev/gastrohub](https://github.com/Joaomacosdev/gastrohub).
 
-## Documentacao Da API
+Os documentos [PLANEJAMENTO.md](PLANEJAMENTO.md) e [DECISOES_ARQUITETURAIS.md](DECISOES_ARQUITETURAIS.md) preservam registros históricos de abril de 2026. Consulte este README para o estado atual.
 
-A documentacao Swagger esta disponivel em:
+## Licença
 
-```text
-http://localhost:8080/swagger-ui.html
-```
-
-Ela inclui exemplos de request/response de sucesso e erro para os principais endpoints, usando o formato real de erro da API:
-
-```json
-{
-  "type": "https://api.gastrohub.com/errors/EMAIL_ALREADY_EXISTS",
-  "title": "Email ja cadastrado",
-  "status": 409,
-  "detail": "Email vini@gastrohub.com ja cadastrado",
-  "instance": "/api/v1/users",
-  "code": "EMAIL_ALREADY_EXISTS",
-  "timestamp": "2026-05-01T12:34:56.789Z"
-}
-```
-
-<!-- TODO: Vinicius adiciona print do Swagger UI aqui -->
-<!-- TODO: Vinicius adiciona print de endpoint expandido aqui -->
-<!-- TODO: Vinicius adiciona print do Authorize com Bearer JWT aqui -->
-
-## Estrutura De Pacotes
-
-```text
-br.com.gastrohub/
-|-- address/
-|   |-- controller/ (+ docs/)
-|   |-- dto/ (request/ response/)
-|   |-- entity/
-|   |-- mapper/
-|   |-- repository/
-|   `-- service/
-|-- config/
-|-- health/
-|   `-- contoller/
-|-- infra/
-|   |-- exception/ (+ handle/)
-|   `-- security/
-|-- notification/
-|   |-- listener/
-|   `-- service/
-`-- user/
-    |-- controller/ (+ docs/)
-    |-- dto/ (request/ response/)
-    |-- entity/ (+ enums/)
-    |-- event/
-    |-- mapper/
-    |-- repository/
-    |-- service/
-    `-- strategy/
-```
-
-## Equipe
-
-- Joao Marcos
-- Felipe Scholl
-- Rafael Soares
-- Gabriel Ribeiro
-- Vinicius Oliveira
-
-Projeto desenvolvido para o Tech Challenge Fase 1 da FIAP.
+Consulte [LICENSE](LICENSE).

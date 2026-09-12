@@ -1,3 +1,7 @@
+> **Registro histórico — abril de 2026.** Este documento preserva o planejamento e as decisões daquela etapa. As listas de pendências e descrições de código abaixo não representam o estado atual. Consulte o [README](README.md) para a implementação vigente.
+>
+> **Atualização de contexto:** controllers, autenticação JWT, testes, migrations e documentação OpenAPI já existem. Endereços possuem um módulo próprio (`address`) e notificações são enviadas por eventos internos da aplicação.
+
 # 📐 Planejamento — Tech Lead / Arquiteto
 ### Tech Challenge - Fase 1 | Sistema de Gestão de Restaurantes
 > **Documento gerado em:** Abril 2026 | **Versão:** 2.0 | **Responsável:** Felipe (Tech Lead)
